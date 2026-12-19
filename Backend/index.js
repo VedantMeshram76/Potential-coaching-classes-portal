@@ -28,7 +28,8 @@ app.use(
       if (
         !origin ||
         allowedOrigins.includes(origin) ||
-        /^https:\/\/potential-coaching-classes-portal(-[a-z0-9]+)?\.vercel\.app$/.test(origin)
+       /^https:\/\/potential-coaching-classes-portal(-[a-z0-9-]+)?\.vercel\.app$/.test(origin)
+
       ) {
         return callback(null, true);
       }
