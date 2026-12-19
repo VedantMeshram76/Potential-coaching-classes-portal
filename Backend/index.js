@@ -18,36 +18,27 @@ const PORT = process.env.PORT || 5000;
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://localhost:4173",
-  "http://127.0.0.1:4173",
-  "http://10.90.20.230:4173",
-  process.env.FRONTEND_URL,
-]
-  .filter(Boolean)
-  .map((url) => url.replace(/\/$/, ""));
- 
+  "https://potential-coaching-classes-portal.vercel.app",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
-
-      const cleanOrigin = origin.replace(/\/$/, "");
-
       if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith(".trycloudflare.com")
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/potential-coaching-classes-portal(-[a-z0-9]+)?\.vercel\.app$/.test(origin)
       ) {
         return callback(null, true);
       }
-
       console.log("Blocked CORS origin:", origin);
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
   })
 );
+
 
 app.use(express.json());
 app.use(cookieParser());
