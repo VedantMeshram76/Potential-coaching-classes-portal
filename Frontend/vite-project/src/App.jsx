@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { Analytics } from "@vercel/analytics/react";
 
 import Home from "./pages/Home";
 import Signup from "./pages/signup";
@@ -45,6 +46,7 @@ function App() {
         <Route path="/admin/send-notification" element={<SendNotification />} />
 
       </Routes>
+      <Analytics />
     </>
   );
 }
