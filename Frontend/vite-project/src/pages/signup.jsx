@@ -1,10 +1,8 @@
-import { useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import { AppContext } from './AppContext';
-import {useContext} from 'react';
-import { Link } from "react-router-dom";
-import axios from 'axios';
-import {toast} from 'react-toastify';
+import { useState, useContext } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { AppContext } from "./AppContext";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const empty = {
   name: "",
@@ -18,9 +16,8 @@ const labelClass = "grid gap-1.5 text-[15px] font-semibold text-[#1c1c1e]";
 const linkClass = "font-bold text-[#c8102e] hover:underline";
 
 export default function SignUp() {
-
-    const navigate = useNavigate();
-    const { backendUrl, setIsLoggedin } = useContext(AppContext)
+  const navigate = useNavigate();
+  const { backendUrl, setIsLoggedin } = useContext(AppContext);
 
   const [form, setForm] = useState(empty);
   const [loading, setLoading] = useState(false);
@@ -30,36 +27,40 @@ export default function SignUp() {
     setForm((f) => ({ ...f, [name]: value }));
   };
 
-  const handleSubmit = async(e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-     const { name,email, password } = form;
+    const { name, email, password } = form;
+    setLoading(true);
     try {
-      e.preventDefault();
-      const { data } = await axios.post(backendUrl + '/api/auth/signup', {
+      const { data } = await axios.post(backendUrl + "/api/auth/signup", {
         name,
         email,
-        password
-      })
+        password,
+      });
 
       if (data.success) {
-        // setIsLoggedin(true);
-        // toast.success("Signed Up successfully!");
         toast.success(data.message || "OTP sent to your email!");
-        navigate('/verify-email',{state:{email}});
+        navigate("/verify-email", { state: { email } });
+      } else {
+        toast.error(data.message);
       }
-      else {
-        toast.error(data.message)
-      }
-
-    } catch(error) {
+    } catch (error) {
       console.error(error);
-     toast.error(error.response?.data?.message || "Something went wrong during sign in.");
+      toast.error(
+        error.response?.data?.message || "Something went wrong during sign up."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-12 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-[#1c1c1e]">
-      <form className="grid w-full max-w-105 gap-5" onSubmit={handleSubmit} noValidate>
+      <form
+        className="grid w-full max-w-105 gap-5"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div>
           <h1 className="mb-2 text-[32px] font-extrabold tracking-tight">
             Create your account
@@ -68,7 +69,6 @@ export default function SignUp() {
             Join Potential Coaching Classes in a minute.
           </p>
         </div>
-
 
         <label className={labelClass}>
           Full name
@@ -94,7 +94,6 @@ export default function SignUp() {
           />
         </label>
 
-
         <label className={labelClass}>
           Password
           <input
@@ -106,13 +105,19 @@ export default function SignUp() {
           />
         </label>
 
-       
         <button
           type="submit"
           disabled={loading}
-          className="min-h-13 w-full cursor-pointer rounded-lg bg-[#c8102e] text-base font-bold text-white hover:bg-[#a50d25] transition-colors"
+          className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#c8102e] text-base font-bold text-white transition-colors hover:bg-[#a50d25] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Creating account…" : "Create account"}
+          {loading ? (
+            <>
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              Creating account…
+            </>
+          ) : (
+            "Create account"
+          )}
         </button>
 
         <p className="text-center text-[15px] text-[#52525b]">

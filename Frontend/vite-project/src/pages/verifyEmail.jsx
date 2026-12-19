@@ -1,16 +1,18 @@
-import React from 'react';
-import { useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AppContext } from './AppContext';
-import { useContext } from 'react';
-import axios from 'axios';
-import { toast } from 'react-toastify';
+import React, { useRef, useState, useContext } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { AppContext } from "./AppContext";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const VerifyEmail = () => {
   axios.defaults.withCredentials = true;
-  const { backendUrl, isLoggedin, userData, getUserData } = useContext(AppContext);
+  const { backendUrl, isLoggedin, userData, getUserData } =
+    useContext(AppContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const email = location.state?.email || "your email";
   const inputRefs = useRef([]);
+  const [loading, setLoading] = useState(false);
 
   const handelInput = (e, index) => {
     if (e.target.value.length > 0 && index < inputRefs.current.length - 1) {
@@ -19,14 +21,14 @@ const VerifyEmail = () => {
   };
 
   const handelKeyDown = (e, index) => {
-    if (e.key == 'Backspace' && e.target.value === '' && index > 0) {
+    if (e.key == "Backspace" && e.target.value === "" && index > 0) {
       inputRefs.current[index - 1].focus();
     }
   };
 
   const handlePaste = (e) => {
-    const paste = e.clipboardData.getData('text');
-    const pasteArray = paste.split('');
+    const paste = e.clipboardData.getData("text");
+    const pasteArray = paste.split("");
     pasteArray.forEach((char, index) => {
       if (inputRefs.current[index]) {
         inputRefs.current[index].value = char;
@@ -35,12 +37,13 @@ const VerifyEmail = () => {
   };
 
   const onSubmitHandler = async (e) => {
+    e.preventDefault();
+    setLoading(true);
     try {
-      e.preventDefault();
       const otpArray = inputRefs.current.map((e) => e.value);
-      const otp = otpArray.join('');
+      const otp = otpArray.join("");
 
-      const { data } = await axios.post(backendUrl + '/api/auth/verify-email', {
+      const { data } = await axios.post(backendUrl + "/api/auth/verify-email", {
         code: otp,
       });
 
@@ -51,12 +54,14 @@ const VerifyEmail = () => {
         } catch (err) {
           console.error("getUserData error:", err);
         }
-        navigate('/');
+        navigate("/");
       } else {
         toast.error(data.message);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -84,8 +89,9 @@ const VerifyEmail = () => {
             Verify your email
           </h1>
           <p className="text-base leading-relaxed text-[#52525b]">
-            We sent a 6–digit code to [you@example.com]. Enter it below to
-            activate your account.
+            We sent a 6–digit code to{" "}
+            <span className="font-semibold text-[#1c1c1e]">{email}</span>. Enter
+            it below to activate your account.
           </p>
         </div>
 
@@ -111,9 +117,17 @@ const VerifyEmail = () => {
 
         <button
           type="submit"
-          className="min-h-13 w-full cursor-pointer rounded-lg bg-[#c8102e] text-base font-bold text-white transition-colors hover:bg-[#a50d25]"
+          disabled={loading}
+          className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#c8102e] text-base font-bold text-white transition-colors hover:bg-[#a50d25] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          Verify email
+          {loading ? (
+            <>
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              Verifying…
+            </>
+          ) : (
+            "Verify email"
+          )}
         </button>
 
         <p className="text-center text-[15px] text-[#52525b]">
